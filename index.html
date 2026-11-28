@@ -3,26 +3,38 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KMCLU Smart Print Kiosk — Comic Edition</title>
+  <title>KMCLU Smart Print Kiosk — Soft Touch</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
   <style>
     :root {
-      --ink: #18181b;
-      --paper: #fffdf7;
-      --cream: #fff6e0;
-      --sun: #ffd43b;
-      --mint: #8ce99a;
-      --sky: #74c0fc;
-      --coral: #ff6b6b;
-      --lavender: #d0bfff;
-      --shadow: 5px 5px 0px #18181b;
-      --shadow-sm: 3px 3px 0px #18181b;
-      --radius: 18px;
-      --border: 3px solid #18181b;
+      --bg-canvas: #f8f7fc;
+      --bg-glow-1: rgba(216, 204, 255, 0.36);
+      --bg-glow-2: rgba(190, 238, 218, 0.34);
+      --surface: #ffffff;
+      --surface-soft: #f4f3fa;
+      --surface-warm: #fff9f2;
+      --ink-primary: #272538;
+      --ink-secondary: #5c5875;
+      --border-soft: rgba(118, 109, 168, 0.16);
+      --lavender-soft: #ebe6ff;
+      --lavender-accent: #7c66dc;
+      --lavender-deep: #644cc9;
+      --mint-soft: #e6f7ef;
+      --mint-text: #1e6f4c;
+      --peach-soft: #fff0e5;
+      --peach-text: #9c4a1a;
+      --sky-soft: #eaf4ff;
+      --sky-text: #285e96;
+      --shadow-soft: 0 10px 30px -10px rgba(78, 66, 130, 0.12), 0 2px 6px rgba(78, 66, 130, 0.05);
+      --shadow-tactile: 0 4px 14px -3px rgba(100, 76, 201, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+      --shadow-inset: inset 0 2px 5px rgba(78, 66, 130, 0.06);
+      --radius-xl: 26px;
+      --radius-lg: 20px;
+      --radius-md: 15px;
     }
 
     * {
@@ -31,167 +43,159 @@
 
     body {
       margin: 0;
-      padding: 24px 16px 48px;
+      padding: 28px 16px 52px;
       font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-      color: var(--ink);
-      background-color: var(--cream);
+      color: var(--ink-primary);
+      background-color: var(--bg-canvas);
       background-image:
-        radial-gradient(rgba(24, 24, 27, 0.14) 1.5px, transparent 1.5px),
-        radial-gradient(rgba(255, 107, 107, 0.12) 1.5px, var(--cream) 1.5px);
-      background-size: 22px 22px;
-      background-position: 0 0, 11px 11px;
+        radial-gradient(circle at 12% 8%, var(--bg-glow-1), transparent 45%),
+        radial-gradient(circle at 88% 18%, var(--bg-glow-2), transparent 45%),
+        radial-gradient(circle at 50% 95%, rgba(255, 232, 214, 0.35), transparent 50%);
       min-height: 100vh;
     }
 
     .shell {
-      max-width: 700px;
+      max-width: 680px;
       margin: 0 auto;
     }
 
-    /* Comic Masthead */
-    .masthead {
-      background: linear-gradient(135deg, var(--sun) 0%, #ffe066 65%, var(--mint) 100%);
-      border: var(--border);
-      border-radius: 24px;
-      box-shadow: var(--shadow);
-      padding: 18px 22px;
+    /* Soft Header Card */
+    .header-card {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-soft);
+      padding: 22px 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 18px;
       margin-bottom: 18px;
-      position: relative;
     }
 
-    .badge-tag {
-      display: inline-block;
-      background: var(--paper);
-      border: 2.5px solid var(--ink);
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
       border-radius: 999px;
-      padding: 3px 11px;
-      font-size: 0.75rem;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      box-shadow: 2px 2px 0 var(--ink);
-      margin-bottom: 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: var(--lavender-soft);
+      color: var(--lavender-deep);
+      margin-bottom: 8px;
     }
 
     h1, h2, h3 {
-      font-family: 'Fredoka', 'Plus Jakarta Sans', sans-serif;
       margin: 0;
-      letter-spacing: 0.01em;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
     }
 
     h1 {
-      font-size: clamp(1.45rem, 3.6vw, 2rem);
-      line-height: 1.1;
+      font-size: clamp(1.4rem, 3.4vw, 1.85rem);
+      line-height: 1.18;
     }
 
-    .masthead p {
+    .header-card p {
       margin: 6px 0 0;
       font-size: 0.9rem;
-      font-weight: 600;
+      color: var(--ink-secondary);
+      line-height: 1.45;
     }
 
-    .mascot-box {
+    .soft-badge-icon {
       flex: 0 0 auto;
-      width: 92px;
-      height: 92px;
-      background: var(--paper);
-      border: var(--border);
-      border-radius: 20px;
-      box-shadow: var(--shadow-sm);
+      width: 68px;
+      height: 68px;
+      border-radius: 22px;
+      background: linear-gradient(145deg, #f3efff, #e8f8f1);
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-inset);
       display: grid;
       place-items: center;
-      transform: rotate(3deg);
-      transition: transform 0.2s ease;
+      font-size: 1.85rem;
     }
 
-    .mascot-box:hover {
-      transform: rotate(-3deg) scale(1.04);
-    }
-
-    /* Navigation Tabs */
+    /* Soft Segmented Tabs */
     .tabs {
-      display: flex;
-      gap: 12px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding: 6px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-inset);
       margin-bottom: 18px;
     }
 
     .tab-btn {
-      flex: 1;
-      font-family: 'Fredoka', sans-serif;
-      font-size: 1rem;
-      font-weight: 600;
-      padding: 12px 16px;
-      border: var(--border);
-      border-radius: 16px;
-      background: var(--paper);
-      color: var(--ink);
-      box-shadow: var(--shadow-sm);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      padding: 11px 16px;
+      border: none;
+      border-radius: var(--radius-md);
+      background: transparent;
+      color: var(--ink-secondary);
       cursor: pointer;
-      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.15s ease;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
+      transition: all 0.2s ease;
     }
 
     .tab-btn:hover {
-      transform: translate(-1px, -1px);
-      box-shadow: 4px 4px 0 var(--ink);
-    }
-
-    .tab-btn:active {
-      transform: translate(2px, 2px);
-      box-shadow: 1px 1px 0 var(--ink);
+      color: var(--ink-primary);
+      background: rgba(255, 255, 255, 0.55);
     }
 
     .tab-btn.active {
-      background: var(--lavender);
+      background: var(--surface);
+      color: var(--lavender-deep);
+      box-shadow: 0 4px 12px rgba(78, 66, 130, 0.1);
     }
 
-    /* Main Comic Card */
+    /* Main Soft Surface Card */
     .card {
-      background: var(--paper);
-      border: var(--border);
-      border-radius: 24px;
-      box-shadow: var(--shadow);
-      padding: 24px;
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-soft);
+      padding: 26px;
       margin-bottom: 18px;
     }
 
-    .card-header {
+    .card-top {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding-bottom: 14px;
-      margin-bottom: 18px;
-      border-bottom: 2.5px dashed var(--ink);
+      gap: 12px;
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border-soft);
     }
 
-    .rate-pill {
-      background: var(--sky);
-      border: 2.5px solid var(--ink);
-      border-radius: 12px;
-      padding: 7px 12px;
-      font-size: 0.84rem;
+    .rate-chip {
+      background: var(--sky-soft);
+      color: var(--sky-text);
+      border: 1px solid rgba(40, 94, 150, 0.14);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.82rem;
       font-weight: 700;
-      box-shadow: 2px 2px 0 var(--ink);
     }
 
     .field {
-      margin-bottom: 14px;
+      margin-bottom: 16px;
     }
 
     label {
       display: block;
-      font-weight: 800;
-      font-size: 0.88rem;
-      margin-bottom: 6px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+      margin-bottom: 7px;
     }
 
     input[type="text"],
@@ -199,50 +203,57 @@
     input[type="number"],
     select {
       width: 100%;
-      padding: 11px 13px;
+      padding: 12px 15px;
       font-family: inherit;
-      font-size: 0.95rem;
-      font-weight: 600;
-      color: var(--ink);
-      background: #ffffff;
-      border: 2.5px solid var(--ink);
-      border-radius: 12px;
-      box-shadow: 2px 2px 0 var(--ink);
+      font-size: 0.94rem;
+      font-weight: 500;
+      color: var(--ink-primary);
+      background: var(--surface-soft);
+      border: 1.5px solid transparent;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-inset);
       outline: none;
-      transition: background 0.15s ease, transform 0.12s ease;
+      transition: all 0.18s ease;
+    }
+
+    input:hover,
+    select:hover {
+      background: #efedf8;
     }
 
     input:focus,
     select:focus {
-      background: #fff9db;
+      background: var(--surface);
+      border-color: var(--lavender-accent);
+      box-shadow: 0 0 0 4px rgba(124, 102, 220, 0.14);
     }
 
-    /* Comic File Dropzone */
-    .dropzone {
-      position: relative;
-      background: #f8f9fa;
-      border: 2.5px dashed var(--ink);
-      border-radius: 16px;
+    /* Soft Upload Zone */
+    .upload-zone {
+      background: var(--surface-warm);
+      border: 1.5px dashed rgba(156, 74, 26, 0.28);
+      border-radius: var(--radius-lg);
       padding: 16px;
-      text-align: center;
-      transition: background 0.15s ease;
+      transition: all 0.2s ease;
     }
 
-    .dropzone:hover {
-      background: #edf2ff;
+    .upload-zone:hover {
+      background: #fff4e8;
+      border-color: rgba(156, 74, 26, 0.45);
     }
 
-    .dropzone input[type="file"] {
+    .upload-zone input[type="file"] {
       width: 100%;
-      font-weight: 700;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink-primary);
       cursor: pointer;
     }
 
-    .file-hint {
-      margin-top: 6px;
+    .helper-text {
+      margin-top: 8px;
       font-size: 0.8rem;
-      font-weight: 700;
-      color: #3f3f46;
+      color: var(--ink-secondary);
     }
 
     .row {
@@ -255,71 +266,71 @@
       .row {
         grid-template-columns: 1fr;
       }
-      .masthead {
+      .header-card {
         flex-direction: column;
         align-items: flex-start;
       }
+      .card {
+        padding: 20px;
+      }
     }
 
-    /* Price Banner */
-    .price-banner {
-      margin: 18px 0;
-      padding: 14px 18px;
-      background: var(--mint);
-      border: var(--border);
-      border-radius: 16px;
-      box-shadow: var(--shadow-sm);
+    /* Soft Summary Box */
+    .total-box {
+      margin: 20px 0;
+      padding: 16px 20px;
+      background: linear-gradient(135deg, var(--mint-soft), #f2fbf7);
+      border: 1px solid rgba(30, 111, 76, 0.16);
+      border-radius: var(--radius-lg);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
     }
 
-    .price-banner span.label {
-      font-family: 'Fredoka', sans-serif;
-      font-size: 1.05rem;
-      font-weight: 600;
-    }
-
-    .price-banner .amount {
-      font-family: 'Fredoka', sans-serif;
-      font-size: 1.7rem;
+    .total-label {
+      font-size: 0.95rem;
       font-weight: 700;
-      background: var(--paper);
-      border: 2.5px solid var(--ink);
-      border-radius: 12px;
-      padding: 4px 14px;
-      box-shadow: 2px 2px 0 var(--ink);
+      color: var(--mint-text);
     }
 
-    /* Action Buttons */
+    .total-value {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--mint-text);
+      background: var(--surface);
+      padding: 6px 16px;
+      border-radius: 14px;
+      box-shadow: 0 3px 10px rgba(30, 111, 76, 0.08);
+    }
+
+    /* Soft Tactile Buttons */
     .btn-primary,
     .btn-secondary {
-      font-family: 'Fredoka', sans-serif;
-      font-size: 1rem;
-      font-weight: 600;
-      padding: 12px 18px;
-      border: var(--border);
-      border-radius: 14px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      padding: 13px 20px;
+      border: none;
+      border-radius: var(--radius-md);
       cursor: pointer;
-      box-shadow: var(--shadow-sm);
-      transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.15s ease;
+      transition: all 0.18s ease;
     }
 
     .btn-primary {
-      background: var(--coral);
-      color: #ffffff;
       width: 100%;
+      background: linear-gradient(135deg, var(--lavender-accent), var(--lavender-deep));
+      color: #ffffff;
+      box-shadow: var(--shadow-tactile);
     }
 
     .btn-primary:hover:not(:disabled) {
-      transform: translate(-1px, -1px);
-      box-shadow: 4px 4px 0 var(--ink);
+      transform: translateY(-1px);
+      box-shadow: 0 7px 18px -4px rgba(100, 76, 201, 0.32);
     }
 
     .btn-primary:active:not(:disabled) {
-      transform: translate(2px, 2px);
-      box-shadow: 1px 1px 0 var(--ink);
+      transform: translateY(1px);
     }
 
     .btn-primary:disabled {
@@ -328,18 +339,14 @@
     }
 
     .btn-secondary {
-      background: var(--sun);
-      color: var(--ink);
+      background: var(--peach-soft);
+      color: var(--peach-text);
+      border: 1px solid rgba(156, 74, 26, 0.16);
     }
 
     .btn-secondary:hover:not(:disabled) {
-      transform: translate(-1px, -1px);
-      box-shadow: 4px 4px 0 var(--ink);
-    }
-
-    .btn-secondary:active:not(:disabled) {
-      transform: translate(2px, 2px);
-      box-shadow: 1px 1px 0 var(--ink);
+      background: #ffe6d4;
+      transform: translateY(-1px);
     }
 
     .admin-actions {
@@ -358,29 +365,35 @@
       flex: 0 1 auto;
     }
 
-    .payment-box {
+    .payment-panel {
       margin-top: 18px;
-      padding: 16px;
-      background: #fff9db;
-      border: var(--border);
-      border-radius: 16px;
-      box-shadow: var(--shadow-sm);
+      padding: 16px 18px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
     }
 
-    .payment-box p {
-      margin: 0 0 12px;
+    .payment-panel p {
+      margin: 0;
+      font-size: 0.9rem;
       font-weight: 700;
+      color: var(--ink-primary);
     }
 
-    .status-box {
+    .status-banner {
       margin-top: 16px;
-      padding: 13px 16px;
-      background: var(--lavender);
-      border: var(--border);
-      border-radius: 14px;
-      box-shadow: var(--shadow-sm);
-      font-weight: 800;
-      font-size: 0.92rem;
+      padding: 14px 16px;
+      background: var(--lavender-soft);
+      color: var(--lavender-deep);
+      border: 1px solid rgba(100, 76, 201, 0.16);
+      border-radius: var(--radius-md);
+      font-size: 0.88rem;
+      font-weight: 700;
     }
 
     .hidden {
@@ -390,67 +403,47 @@
 </head>
 <body>
   <div class="shell">
-    <!-- Top Comic Banner -->
-    <header class="masthead">
+    <header class="header-card">
       <div>
-        <div class="badge-tag">KMCLU Campus Kiosk • Instant Print</div>
-        <h1>ZAP! Print Your PDFs Fast</h1>
-        <p>Upload your pages, pay via Razorpay, and grab your printout in a flash!</p>
+        <div class="pill">✨ KMCLU Campus Kiosk</div>
+        <h1>Soft Touch Print Desk</h1>
+        <p>Select your PDF, review page pricing, and pay gently through Razorpay.</p>
       </div>
-      <div class="mascot-box" aria-hidden="true">
-        <!-- Cartoon Printer Mascot SVG -->
-        <svg width="74" height="74" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M22 10H58V26H22V10Z" fill="#FFFDF7" stroke="#18181B" stroke-width="3.5" stroke-linejoin="round"/>
-          <path d="M28 16H52" stroke="#18181B" stroke-width="2.5" stroke-linecap="round"/>
-          <path d="M28 21H44" stroke="#18181B" stroke-width="2.5" stroke-linecap="round"/>
-          <rect x="12" y="25" width="56" height="28" rx="9" fill="#74C0FC" stroke="#18181B" stroke-width="3.5"/>
-          <circle cx="58" cy="33" r="3.5" fill="#8CE99A" stroke="#18181B" stroke-width="2"/>
-          <circle cx="29" cy="38" r="3" fill="#18181B"/>
-          <circle cx="45" cy="38" r="3" fill="#18181B"/>
-          <path d="M32 44C34.5 47.5 39.5 47.5 42 44" stroke="#18181B" stroke-width="3" stroke-linecap="round"/>
-          <path d="M22 50H58V70H22V50Z" fill="#FFD43B" stroke="#18181B" stroke-width="3.5" stroke-linejoin="round"/>
-          <path d="M28 57H50" stroke="#18181B" stroke-width="2.5" stroke-linecap="round"/>
-          <path d="M28 63H42" stroke="#18181B" stroke-width="2.5" stroke-linecap="round"/>
-        </svg>
-      </div>
+      <div class="soft-badge-icon" aria-hidden="true">🖨️</div>
     </header>
 
-    <!-- Mode Switcher Tabs -->
-    <nav class="tabs" aria-label="Portal Navigation">
+    <nav class="tabs" aria-label="Portal Switcher">
       <button id="tabStudent" class="tab-btn active" onclick="showTab('student')">
-        <span>📄</span> Student Print Portal
+        Student Portal
       </button>
       <button id="tabAdmin" class="tab-btn" onclick="showTab('admin')">
-        <span>🎛️</span> Admin Controls
+        Admin Settings
       </button>
     </nav>
 
     <!-- STUDENT PORTAL -->
     <section id="studentView" class="card">
-      <div class="card-header">
-        <div>
-          <div class="badge-tag" style="background: var(--sun);">Step 1 • Upload &amp; Pay</div>
-          <h2>Student Print Desk</h2>
-        </div>
-        <div id="rateBanner" class="rate-pill">Loading live rates...</div>
+      <div class="card-top">
+        <h2>Print Request</h2>
+        <div id="rateBanner" class="rate-chip">Loading live rates...</div>
       </div>
 
       <div class="field">
-        <label for="studentName">Your Name (Optional)</label>
+        <label for="studentName">Student Name (Optional)</label>
         <input type="text" id="studentName" placeholder="e.g., Aarav Sharma" />
       </div>
 
       <div class="field">
-        <label for="pdfFile">Upload PDF Document</label>
-        <div class="dropzone">
+        <label for="pdfFile">Upload PDF File</label>
+        <div class="upload-zone">
           <input type="file" id="pdfFile" accept="application/pdf" onchange="handlePdfChange(event)" />
-          <div class="file-hint">Pages auto-count as soon as you pick a PDF—or type page count manually.</div>
+          <div class="helper-text">Page count updates automatically for PDFs, or enter pages manually below.</div>
         </div>
       </div>
 
       <div class="row">
         <div class="field">
-          <label for="pageCount">Detected Pages</label>
+          <label for="pageCount">Pages</label>
           <input type="number" id="pageCount" value="1" min="1" onchange="updateTotal()" />
         </div>
         <div class="field">
@@ -460,40 +453,39 @@
       </div>
 
       <div class="field">
-        <label for="colorMode">Print Mode</label>
+        <label for="colorMode">Color Mode</label>
         <select id="colorMode" onchange="updateTotal()">
-          <option value="BW">Black &amp; White (Crisp Text)</option>
-          <option value="COLOR">Color (Vibrant Pages)</option>
+          <option value="BW">Black &amp; White</option>
+          <option value="COLOR">Color</option>
         </select>
       </div>
 
-      <div class="price-banner">
-        <span class="label">Total Payable</span>
-        <span class="amount">&#8377;<span id="totalAmount">2</span></span>
+      <div class="total-box">
+        <span class="total-label">Total Payable</span>
+        <span class="total-value">&#8377;<span id="totalAmount">2</span></span>
       </div>
 
       <button id="createJobBtn" class="btn-primary" onclick="createJob()">
-        Generate Job &amp; Pay via Razorpay
+        Create Job &amp; Pay with Razorpay
       </button>
 
-      <div id="paymentSection" class="payment-box hidden">
-        <p>Active Job ID: <span id="activeJobId"></span></p>
+      <div id="paymentSection" class="payment-panel hidden">
+        <p>Job ID: <span id="activeJobId"></span></p>
         <button id="reopenPayBtn" class="btn-secondary" onclick="openRazorpayCheckout()">
-          Open Razorpay Checkout
+          Reopen Checkout
         </button>
       </div>
 
-      <div id="jobStatusBox" class="status-box hidden"></div>
+      <div id="jobStatusBox" class="status-banner hidden"></div>
     </section>
 
     <!-- ADMIN PORTAL -->
     <section id="adminView" class="card hidden">
-      <div class="card-header">
-        <div>
-          <div class="badge-tag" style="background: var(--coral); color: #fff;">Control Room</div>
-          <h2>Kiosk Admin Panel</h2>
+      <div class="card-top">
+        <h2>Kiosk Controls</h2>
+        <div class="rate-chip" style="background: var(--mint-soft); color: var(--mint-text); border-color: rgba(30, 111, 76, 0.16);">
+          Synced with Sheet
         </div>
-        <div class="rate-pill" style="background: var(--mint);">Live Sheet Sync</div>
       </div>
 
       <div class="field">
@@ -503,38 +495,38 @@
 
       <div class="row">
         <div class="field">
-          <label for="bwPriceInput">B&amp;W Price per Page (&#8377;)</label>
+          <label for="bwPriceInput">B&amp;W Rate per Page (&#8377;)</label>
           <input type="number" id="bwPriceInput" step="0.5" />
         </div>
         <div class="field">
-          <label for="colorPriceInput">Color Price per Page (&#8377;)</label>
+          <label for="colorPriceInput">Color Rate per Page (&#8377;)</label>
           <input type="number" id="colorPriceInput" step="0.5" />
         </div>
       </div>
 
       <div class="row">
         <div class="field">
-          <label for="kioskOnlineSelect">Kiosk Accepting Jobs</label>
+          <label for="kioskOnlineSelect">Kiosk Status</label>
           <select id="kioskOnlineSelect">
             <option value="true">Online (Accepting)</option>
             <option value="false">Paused / Offline</option>
           </select>
         </div>
         <div class="field">
-          <label for="printerPowerSelect">Printer Power State</label>
+          <label for="printerPowerSelect">Printer Power</label>
           <select id="printerPowerSelect">
-            <option value="true">Switch ON Printer</option>
-            <option value="false">Switch OFF Printer</option>
+            <option value="true">Switch ON</option>
+            <option value="false">Switch OFF</option>
           </select>
         </div>
       </div>
 
       <div class="admin-actions">
-        <button class="btn-primary" onclick="saveAdminSettings()">Save Pricing &amp; Power State</button>
+        <button class="btn-primary" onclick="saveAdminSettings()">Save Settings</button>
         <button class="btn-secondary" onclick="triggerCalibration()">Print Calibration Page</button>
       </div>
 
-      <div id="adminStatusBox" class="status-box hidden"></div>
+      <div id="adminStatusBox" class="status-banner hidden"></div>
     </section>
   </div>
 
@@ -571,7 +563,7 @@
         if (data.ok && data.config) {
           config = data.config;
           document.getElementById('rateBanner').textContent =
-            `₹${config.bw_price}/pg B&W • ₹${config.color_price}/pg Color • Printer: ${String(config.printer_power) === 'true' ? 'ON' : 'OFF'}`;
+            `₹${config.bw_price}/pg B&W • ₹${config.color_price}/pg Color • Printer ${String(config.printer_power) === 'true' ? 'ON' : 'OFF'}`;
           document.getElementById('bwPriceInput').value = config.bw_price;
           document.getElementById('colorPriceInput').value = config.color_price;
           document.getElementById('kioskOnlineSelect').value = String(config.kiosk_online);
@@ -653,7 +645,7 @@
         },
         modal: {
           ondismiss: function () {
-            setStatus('Payment window closed before completion. Click "Open Razorpay Checkout" to retry.');
+            setStatus('Payment window closed before completion. Click "Reopen Checkout" to retry.');
           }
         }
       };
@@ -707,7 +699,7 @@
         alert('Failed to create print job. Check your Apps Script URL and internet connection.');
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Generate Job & Pay via Razorpay';
+        btn.textContent = 'Create Job & Pay with Razorpay';
       }
     }
 
