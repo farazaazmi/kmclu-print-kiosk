@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KMCLU Smart Print Kiosk</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 640px; margin: 24px auto; padding: 0 16px; background: #f5f6f8; color: #1f2937; }
+    .card { background: #fff; border-radius: 10px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 16px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    button { padding: 10px 14px; border: none; border-radius: 6px; cursor: pointer; background: #ea580c; color: #fff; font-weight: 600; }
+    button.secondary { background: #e5e7eb; color: #111827; }
+    input, select { width: 100%; padding: 9px; margin: 6px 0 12px; border: 1px solid #d1d5db; border-radius: 6px; box-sizing: border-box; }
+    .row { display: flex; gap: 12px; }
+    .row > div { flex: 1; }
+    .status-box { padding: 12px; border-radius: 6px; background: #f3f4f6; margin-top: 10px; font-weight: 600; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="tabs">
+    <button id="tabStudent" onclick="showTab('student')">Student Print Portal</button>
+    <button id="tabAdmin" class="secondary" onclick="showTab('admin')">Admin Controls</button>
+  </div>
+
+  <!-- STUDENT PORTAL -->
+  <div id="studentView" class="card">
+    <h2>Scan & Print</h2>
+    <p id="rateBanner">Loading live rates...</p>
+
+    <label>Your Name (Optional)</label>
+    <input type="text" id="studentName" placeholder="e.g., Aarav Sharma" />
+
+    <label>Upload PDF Document</label>
+    <input type="file" id="pdfFile" accept="application/pdf" onchange="handlePdfChange(event)" />
+
+    <div class="row">
+      <div>
+        <label>Detected Pages</label>
+        <input type="number" id="pageCount" value="1" min="1" onchange="updateTotal()" />
+      </div>
+      <div>
+        <label>Copies</label>
+        <input type="number" id="copies" value="1" min="1" onchange="updateTotal()" />
+      </div>
+    </div>
+
+    <label>Print Mode</label>
+    <select id="colorMode" onchange="updateTotal()">
+      <option value="BW">Black & White</option>
+      <option value="COLOR">Color</option>
+    </select>
+
+    <h3>Total Payable: ₹<span id="totalAmount">2</span></h3>
+    <button id="createJobBtn" onclick="createJob()">Generate Job & Pay via UPI</button>
+
+    <div id="paymentSection" class="hidden" style="margin-top:16px; border-top:1px solid #e5e7eb; padding-top:14px;">
+      <p><strong>Job ID:</strong> <span id="activeJobId"></span></p>
+      <a id="upiLink" href="#" style="display:inline-block; padding:10px 14px; background:#16a34a; color:#fff; text-decoration:none; border-radius:6px; font-weight:600;">Pay via UPI App</a>
+      <label style="margin-top:12px;">Enter 12-digit UPI UTR / Transaction Ref after paying</label>
+      <input type="text" id="utrInput" placeholder="e.g., 432198765432" />
+      <button onclick="confirmPayment()">Submit UTR & Start Printing</button>
+    </div>
+
+    <div id="jobStatusBox" class="status-box hidden"></div>
+  </div>
+
+  <!-- ADMIN PORTAL -->
+  <div id="adminView" class="card hidden">
+    <h2>Kiosk Admin Panel</h2>
+    <label>Admin Password</label>
+    <input type="password" id="adminPass" placeholder="Enter admin password" />
+
+    <div class="row">
+      <div>
+        <label>B&W Price per Page (₹)</label>
+        <input type="number" id="bwPriceInput" step="0.5" />
+      </div>
+      <div>
+        <label>Color Price per Page (₹)</label>
+        <input type="number" id="colorPriceInput" step="0.5" />
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <label>Kiosk Accepting Jobs</label>
+        <select id="kioskOnlineSelect">
+          <option value="true">Online (Accepting)</option>
+          <option value="false">Paused / Offline</option>
+        </select>
+      </div>
+      <div>
+        <label>Printer Power State</label>
+        <select id="printerPowerSelect">
+          <option value="true">Switch ON Printer</option>
+          <option value="false">Switch OFF Printer</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <button onclick="saveAdminSettings()">Save Pricing & Power State</button>
+      <button class="secondary" onclick="triggerCalibration()">Print Calibration Page</button>
+    </div>
+
+    <div id="adminStatusBox" class="status-box hidden"></div>
+  </div>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbyowaY07y3UZT1fnHlMF-3kc0KeIZF0vNIJdya87Z89J9etO7Dutanci9hJe4QJlLUhtg/exec';
+    const UPI_ID = '7351852760@slc';
+    const PAYEE_NAME = 'Faraz Prints Kiosk';
+
+    let config = { bw_price: 2, color_price: 8, kiosk_online: true, printer_power: true };
+    let currentJobId = null;
+    let statusTimer = null;
+
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+      'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+    function showTab(tab) {
+      document.getElementById('studentView').classList.toggle('hidden', tab !== 'student');
+      document.getElementById('adminView').classList.toggle('hidden', tab !== 'admin');
+      document.getElementById('tabStudent').className = tab === 'student' ? '' : 'secondary';
+      document.getElementById('tabAdmin').className = tab === 'admin' ? '' : 'secondary';
+    }
+
+    async function loadConfig() {
+      const res = await fetch(`${API_URL}?action=getConfig`);
+      const data = await res.json();
+      if (data.ok && data.config) {
+        config = data.config;
+        document.getElementById('rateBanner').textContent =
+          `Rates: ₹${config.bw_price}/page B&W | ₹${config.color_price}/page Color | Printer: ${String(config.printer_power) === 'true' ? 'ON' : 'OFF'}`;
+        document.getElementById('bwPriceInput').value = config.bw_price;
+        document.getElementById('colorPriceInput').value = config.color_price;
+        document.getElementById('kioskOnlineSelect').value = String(config.kiosk_online);
+        document.getElementById('printerPowerSelect').value = String(config.printer_power);
+        updateTotal();
+      }
+    }
+
+    async function handlePdfChange(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const buf = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+      document.getElementById('pageCount').value = pdf.numPages;
+      updateTotal();
+    }
+
+    function updateTotal() {
+      const pages = Math.max(1, Number(document.getElementById('pageCount').value || 1));
+      const copies = Math.max(1, Number(document.getElementById('copies').value || 1));
+      const mode = document.getElementById('colorMode').value;
+      const rate = mode === 'COLOR' ? Number(config.color_price || 8) : Number(config.bw_price || 2);
+      document.getElementById('totalAmount').textContent = (pages * copies * rate).toFixed(0);
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(',')[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function createJob() {
+      const fileInput = document.getElementById('pdfFile');
+      if (!fileInput.files.length) {
+        alert('Please select a PDF file first.');
+        return;
+      }
+      const btn = document.getElementById('createJobBtn');
+      btn.disabled = true;
+      btn.textContent = 'Uploading...';
+
+      try {
+        const base64 = await fileToBase64(fileInput.files[0]);
+        const payload = {
+          action: 'createJob',
+          student_name: document.getElementById('studentName').value.trim(),
+          pages: Number(document.getElementById('pageCount').value || 1),
+          copies: Number(document.getElementById('copies').value || 1),
+          color_mode: document.getElementById('colorMode').value,
+          file_base64: base64
+        };
+
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          alert(data.error || 'Could not create print job');
+          return;
+        }
+
+        currentJobId = data.job_id;
+        document.getElementById('activeJobId').textContent = currentJobId;
+        const upiUrl = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(PAYEE_NAME)}&am=${encodeURIComponent(data.amount)}&cu=INR&tn=${encodeURIComponent(currentJobId)}`;
+        document.getElementById('upiLink').href = upiUrl;
+        document.getElementById('paymentSection').classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Generate Job & Pay via UPI';
+      }
+    }
+
+    async function confirmPayment() {
+      const utr = document.getElementById('utrInput').value.trim();
+      if (!currentJobId || utr.length < 6) {
+        alert('Please enter a valid UPI UTR / reference number.');
+        return;
+      }
+
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'confirmPayment', job_id: currentJobId, utr })
+      });
+      const data = await res.json();
+      if (!data.ok) {
+        alert(data.error || 'Failed to confirm payment');
+        return;
+      }
+
+      const box = document.getElementById('jobStatusBox');
+      box.classList.remove('hidden');
+      box.textContent = 'Status: PAID_QUEUED (Waiting for kiosk printer...)';
+
+      clearInterval(statusTimer);
+      statusTimer = setInterval(pollJobStatus, 3000);
+    }
+
+    async function pollJobStatus() {
+      if (!currentJobId) return;
+      const res = await fetch(`${API_URL}?action=jobStatus&job_id=${encodeURIComponent(currentJobId)}`);
+      const data = await res.json();
+      if (data.ok) {
+        const box = document.getElementById('jobStatusBox');
+        box.textContent = `Status: ${data.status}`;
+        if (data.status === 'COMPLETED' || data.status === 'FAILED') {
+          clearInterval(statusTimer);
+        }
+      }
+    }
+
+    async function saveAdminSettings() {
+      const password = document.getElementById('adminPass').value;
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'adminCommand',
+          password,
+          bw_price: Number(document.getElementById('bwPriceInput').value),
+          color_price: Number(document.getElementById('colorPriceInput').value),
+          kiosk_online: document.getElementById('kioskOnlineSelect').value === 'true',
+          printer_power: document.getElementById('printerPowerSelect').value === 'true'
+        })
+      });
+      const data = await res.json();
+      const box = document.getElementById('adminStatusBox');
+      box.classList.remove('hidden');
+      box.textContent = data.ok ? 'Saved settings successfully.' : (data.error || 'Error');
+      if (data.ok) loadConfig();
+    }
+
+    async function triggerCalibration() {
+      const password = document.getElementById('adminPass').value;
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'adminCommand', password, calibrate: true })
+      });
+      const data = await res.json();
+      const box = document.getElementById('adminStatusBox');
+      box.classList.remove('hidden');
+      box.textContent = data.ok ? 'Calibration page queued for kiosk.' : (data.error || 'Error');
+    }
+
+    loadConfig();
+  </script>
+</body>
+</html>
