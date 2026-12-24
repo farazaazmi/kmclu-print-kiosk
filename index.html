@@ -1,755 +1,122 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KMCLU Smart Print Kiosk — Soft Touch</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
-  <style>
-    :root {
-      --bg-canvas: #f8f7fc;
-      --bg-glow-1: rgba(216, 204, 255, 0.36);
-      --bg-glow-2: rgba(190, 238, 218, 0.34);
-      --surface: #ffffff;
-      --surface-soft: #f4f3fa;
-      --surface-warm: #fff9f2;
-      --ink-primary: #272538;
-      --ink-secondary: #5c5875;
-      --border-soft: rgba(118, 109, 168, 0.16);
-      --lavender-soft: #ebe6ff;
-      --lavender-accent: #7c66dc;
-      --lavender-deep: #644cc9;
-      --mint-soft: #e6f7ef;
-      --mint-text: #1e6f4c;
-      --peach-soft: #fff0e5;
-      --peach-text: #9c4a1a;
-      --sky-soft: #eaf4ff;
-      --sky-text: #285e96;
-      --shadow-soft: 0 10px 30px -10px rgba(78, 66, 130, 0.12), 0 2px 6px rgba(78, 66, 130, 0.05);
-      --shadow-tactile: 0 4px 14px -3px rgba(100, 76, 201, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.7);
-      --shadow-inset: inset 0 2px 5px rgba(78, 66, 130, 0.06);
-      --radius-xl: 26px;
-      --radius-lg: 20px;
-      --radius-md: 15px;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      padding: 28px 16px 52px;
-      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-      color: var(--ink-primary);
-      background-color: var(--bg-canvas);
-      background-image:
-        radial-gradient(circle at 12% 8%, var(--bg-glow-1), transparent 45%),
-        radial-gradient(circle at 88% 18%, var(--bg-glow-2), transparent 45%),
-        radial-gradient(circle at 50% 95%, rgba(255, 232, 214, 0.35), transparent 50%);
-      min-height: 100vh;
-    }
-
-    .shell {
-      max-width: 680px;
-      margin: 0 auto;
-    }
-
-    /* Soft Header Card */
-    .header-card {
-      background: var(--surface);
-      border: 1px solid var(--border-soft);
-      border-radius: var(--radius-xl);
-      box-shadow: var(--shadow-soft);
-      padding: 22px 24px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 18px;
-      margin-bottom: 18px;
-    }
-
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      background: var(--lavender-soft);
-      color: var(--lavender-deep);
-      margin-bottom: 8px;
-    }
-
-    h1, h2, h3 {
-      margin: 0;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      color: var(--ink-primary);
-    }
-
-    h1 {
-      font-size: clamp(1.4rem, 3.4vw, 1.85rem);
-      line-height: 1.18;
-    }
-
-    .header-card p {
-      margin: 6px 0 0;
-      font-size: 0.9rem;
-      color: var(--ink-secondary);
-      line-height: 1.45;
-    }
-
-    .soft-badge-icon {
-      flex: 0 0 auto;
-      width: 68px;
-      height: 68px;
-      border-radius: 22px;
-      background: linear-gradient(145deg, #f3efff, #e8f8f1);
-      border: 1px solid var(--border-soft);
-      box-shadow: var(--shadow-inset);
-      display: grid;
-      place-items: center;
-      font-size: 1.85rem;
-    }
-
-    /* Soft Segmented Tabs */
-    .tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      padding: 6px;
-      background: var(--surface-soft);
-      border: 1px solid var(--border-soft);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-inset);
-      margin-bottom: 18px;
-    }
-
-    .tab-btn {
-      font-family: inherit;
-      font-size: 0.92rem;
-      font-weight: 700;
-      padding: 11px 16px;
-      border: none;
-      border-radius: var(--radius-md);
-      background: transparent;
-      color: var(--ink-secondary);
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .tab-btn:hover {
-      color: var(--ink-primary);
-      background: rgba(255, 255, 255, 0.55);
-    }
-
-    .tab-btn.active {
-      background: var(--surface);
-      color: var(--lavender-deep);
-      box-shadow: 0 4px 12px rgba(78, 66, 130, 0.1);
-    }
-
-    /* Main Soft Surface Card */
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border-soft);
-      border-radius: var(--radius-xl);
-      box-shadow: var(--shadow-soft);
-      padding: 26px;
-      margin-bottom: 18px;
-    }
-
-    .card-top {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding-bottom: 16px;
-      margin-bottom: 20px;
-      border-bottom: 1px solid var(--border-soft);
-    }
-
-    .rate-chip {
-      background: var(--sky-soft);
-      color: var(--sky-text);
-      border: 1px solid rgba(40, 94, 150, 0.14);
-      border-radius: 999px;
-      padding: 7px 14px;
-      font-size: 0.82rem;
-      font-weight: 700;
-    }
-
-    .field {
-      margin-bottom: 16px;
-    }
-
-    label {
-      display: block;
-      font-size: 0.86rem;
-      font-weight: 700;
-      color: var(--ink-primary);
-      margin-bottom: 7px;
-    }
-
-    input[type="text"],
-    input[type="password"],
-    input[type="number"],
-    select {
-      width: 100%;
-      padding: 12px 15px;
-      font-family: inherit;
-      font-size: 0.94rem;
-      font-weight: 500;
-      color: var(--ink-primary);
-      background: var(--surface-soft);
-      border: 1.5px solid transparent;
-      border-radius: var(--radius-md);
-      box-shadow: var(--shadow-inset);
-      outline: none;
-      transition: all 0.18s ease;
-    }
-
-    input:hover,
-    select:hover {
-      background: #efedf8;
-    }
-
-    input:focus,
-    select:focus {
-      background: var(--surface);
-      border-color: var(--lavender-accent);
-      box-shadow: 0 0 0 4px rgba(124, 102, 220, 0.14);
-    }
-
-    /* Soft Upload Zone */
-    .upload-zone {
-      background: var(--surface-warm);
-      border: 1.5px dashed rgba(156, 74, 26, 0.28);
-      border-radius: var(--radius-lg);
-      padding: 16px;
-      transition: all 0.2s ease;
-    }
-
-    .upload-zone:hover {
-      background: #fff4e8;
-      border-color: rgba(156, 74, 26, 0.45);
-    }
-
-    .upload-zone input[type="file"] {
-      width: 100%;
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: var(--ink-primary);
-      cursor: pointer;
-    }
-
-    .helper-text {
-      margin-top: 8px;
-      font-size: 0.8rem;
-      color: var(--ink-secondary);
-    }
-
-    .row {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
-    }
-
-    @media (max-width: 520px) {
-      .row {
-        grid-template-columns: 1fr;
-      }
-      .header-card {
-        flex-direction: column;
-        align-items: flex-start;
-      }
-      .card {
-        padding: 20px;
-      }
-    }
-
-    /* Soft Summary Box */
-    .total-box {
-      margin: 20px 0;
-      padding: 16px 20px;
-      background: linear-gradient(135deg, var(--mint-soft), #f2fbf7);
-      border: 1px solid rgba(30, 111, 76, 0.16);
-      border-radius: var(--radius-lg);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .total-label {
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: var(--mint-text);
-    }
-
-    .total-value {
-      font-size: 1.55rem;
-      font-weight: 800;
-      color: var(--mint-text);
-      background: var(--surface);
-      padding: 6px 16px;
-      border-radius: 14px;
-      box-shadow: 0 3px 10px rgba(30, 111, 76, 0.08);
-    }
-
-    /* Soft Tactile Buttons */
-    .btn-primary,
-    .btn-secondary {
-      font-family: inherit;
-      font-size: 0.95rem;
-      font-weight: 700;
-      padding: 13px 20px;
-      border: none;
-      border-radius: var(--radius-md);
-      cursor: pointer;
-      transition: all 0.18s ease;
-    }
-
-    .btn-primary {
-      width: 100%;
-      background: linear-gradient(135deg, var(--lavender-accent), var(--lavender-deep));
-      color: #ffffff;
-      box-shadow: var(--shadow-tactile);
-    }
-
-    .btn-primary:hover:not(:disabled) {
-      transform: translateY(-1px);
-      box-shadow: 0 7px 18px -4px rgba(100, 76, 201, 0.32);
-    }
-
-    .btn-primary:active:not(:disabled) {
-      transform: translateY(1px);
-    }
-
-    .btn-primary:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
-    .btn-secondary {
-      background: var(--peach-soft);
-      color: var(--peach-text);
-      border: 1px solid rgba(156, 74, 26, 0.16);
-    }
-
-    .btn-secondary:hover:not(:disabled) {
-      background: #ffe6d4;
-      transform: translateY(-1px);
-    }
-
-    .admin-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-top: 8px;
-    }
-
-    .admin-actions .btn-primary {
-      flex: 1 1 220px;
-      width: auto;
-    }
-
-    .admin-actions .btn-secondary {
-      flex: 0 1 auto;
-    }
-
-    .payment-panel {
-      margin-top: 18px;
-      padding: 16px 18px;
-      background: var(--surface-soft);
-      border: 1px solid var(--border-soft);
-      border-radius: var(--radius-lg);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .payment-panel p {
-      margin: 0;
-      font-size: 0.9rem;
-      font-weight: 700;
-      color: var(--ink-primary);
-    }
-
-    .status-banner {
-      margin-top: 16px;
-      padding: 14px 16px;
-      background: var(--lavender-soft);
-      color: var(--lavender-deep);
-      border: 1px solid rgba(100, 76, 201, 0.16);
-      border-radius: var(--radius-md);
-      font-size: 0.88rem;
-      font-weight: 700;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-  </style>
-</head>
-<body>
-  <div class="shell">
-    <header class="header-card">
-      <div>
-        <div class="pill">✨ KMCLU Campus Kiosk</div>
-        <h1>Soft Touch Print Desk</h1>
-        <p>Select your PDF, review page pricing, and pay gently through Razorpay.</p>
-      </div>
-      <div class="soft-badge-icon" aria-hidden="true">🖨️</div>
-    </header>
-
-    <nav class="tabs" aria-label="Portal Switcher">
-      <button id="tabStudent" class="tab-btn active" onclick="showTab('student')">
-        Student Portal
-      </button>
-      <button id="tabAdmin" class="tab-btn" onclick="showTab('admin')">
-        Admin Settings
-      </button>
-    </nav>
-
-    <!-- STUDENT PORTAL -->
-    <section id="studentView" class="card">
-      <div class="card-top">
-        <h2>Print Request</h2>
-        <div id="rateBanner" class="rate-chip">Loading live rates...</div>
-      </div>
-
-      <div class="field">
-        <label for="studentName">Student Name (Optional)</label>
-        <input type="text" id="studentName" placeholder="e.g., Aarav Sharma" />
-      </div>
-
-      <div class="field">
-        <label for="pdfFile">Upload PDF File</label>
-        <div class="upload-zone">
-          <input type="file" id="pdfFile" accept="application/pdf" onchange="handlePdfChange(event)" />
-          <div class="helper-text">Page count updates automatically for PDFs, or enter pages manually below.</div>
-        </div>
-      </div>
-
-      <div class="row">
-        <div class="field">
-          <label for="pageCount">Pages</label>
-          <input type="number" id="pageCount" value="1" min="1" onchange="updateTotal()" />
-        </div>
-        <div class="field">
-          <label for="copies">Copies</label>
-          <input type="number" id="copies" value="1" min="1" onchange="updateTotal()" />
-        </div>
-      </div>
-
-      <div class="field">
-        <label for="colorMode">Color Mode</label>
-        <select id="colorMode" onchange="updateTotal()">
-          <option value="BW">Black &amp; White</option>
-          <option value="COLOR">Color</option>
-        </select>
-      </div>
-
-      <div class="total-box">
-        <span class="total-label">Total Payable</span>
-        <span class="total-value">&#8377;<span id="totalAmount">2</span></span>
-      </div>
-
-      <button id="createJobBtn" class="btn-primary" onclick="createJob()">
-        Create Job &amp; Pay with Razorpay
-      </button>
-
-      <div id="paymentSection" class="payment-panel hidden">
-        <p>Job ID: <span id="activeJobId"></span></p>
-        <button id="reopenPayBtn" class="btn-secondary" onclick="openRazorpayCheckout()">
-          Reopen Checkout
-        </button>
-      </div>
-
-      <div id="jobStatusBox" class="status-banner hidden"></div>
-    </section>
-
-    <!-- ADMIN PORTAL -->
-    <section id="adminView" class="card hidden">
-      <div class="card-top">
-        <h2>Kiosk Controls</h2>
-        <div class="rate-chip" style="background: var(--mint-soft); color: var(--mint-text); border-color: rgba(30, 111, 76, 0.16);">
-          Synced with Sheet
-        </div>
-      </div>
-
-      <div class="field">
-        <label for="adminPass">Admin Password</label>
-        <input type="password" id="adminPass" placeholder="Enter admin password" />
-      </div>
-
-      <div class="row">
-        <div class="field">
-          <label for="bwPriceInput">B&amp;W Rate per Page (&#8377;)</label>
-          <input type="number" id="bwPriceInput" step="0.5" />
-        </div>
-        <div class="field">
-          <label for="colorPriceInput">Color Rate per Page (&#8377;)</label>
-          <input type="number" id="colorPriceInput" step="0.5" />
-        </div>
-      </div>
-
-      <div class="row">
-        <div class="field">
-          <label for="kioskOnlineSelect">Kiosk Status</label>
-          <select id="kioskOnlineSelect">
-            <option value="true">Online (Accepting)</option>
-            <option value="false">Paused / Offline</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="printerPowerSelect">Printer Power</label>
-          <select id="printerPowerSelect">
-            <option value="true">Switch ON</option>
-            <option value="false">Switch OFF</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="admin-actions">
-        <button class="btn-primary" onclick="saveAdminSettings()">Save Settings</button>
-        <button class="btn-secondary" onclick="triggerCalibration()">Print Calibration Page</button>
-      </div>
-
-      <div id="adminStatusBox" class="status-banner hidden"></div>
-    </section>
-  </div>
-
-  <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbyowaY07y3UZT1fnHlMF-3kc0KeIZF0vNIJdya87Z89J9etO7Dutanci9hJe4QJlLUhtg/exec';
-    const RAZORPAY_KEY_ID = 'rzp_test_U5ifXyZqDufrUv';
-
-    let config = { bw_price: 2, color_price: 8, kiosk_online: true, printer_power: true };
-    let currentJobId = null;
-    let currentAmountRupees = 2;
-    let statusTimer = null;
-
-    pdfjsLib.GlobalWorkerOptions.workerSrc =
-      'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-
-    function showTab(tab) {
-      const isStudent = tab === 'student';
-      document.getElementById('studentView').classList.toggle('hidden', !isStudent);
-      document.getElementById('adminView').classList.toggle('hidden', isStudent);
-      document.getElementById('tabStudent').classList.toggle('active', isStudent);
-      document.getElementById('tabAdmin').classList.toggle('active', !isStudent);
-    }
-
-    function setStatus(message) {
-      const box = document.getElementById('jobStatusBox');
-      box.classList.remove('hidden');
-      box.textContent = message;
-    }
-
-    async function loadConfig() {
-      try {
-        const res = await fetch(`${API_URL}?action=getConfig`);
-        const data = await res.json();
-        if (data.ok && data.config) {
-          config = data.config;
-          document.getElementById('rateBanner').textContent =
-            `₹${config.bw_price}/pg B&W • ₹${config.color_price}/pg Color • Printer ${String(config.printer_power) === 'true' ? 'ON' : 'OFF'}`;
-          document.getElementById('bwPriceInput').value = config.bw_price;
-          document.getElementById('colorPriceInput').value = config.color_price;
-          document.getElementById('kioskOnlineSelect').value = String(config.kiosk_online);
-          document.getElementById('printerPowerSelect').value = String(config.printer_power);
-          updateTotal();
-        }
-      } catch (err) {
-        document.getElementById('rateBanner').textContent = 'Offline rates mode';
-      }
-    }
-
-    async function handlePdfChange(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const buf = await file.arrayBuffer();
-      const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
-      document.getElementById('pageCount').value = pdf.numPages;
-      updateTotal();
-    }
-
-    function updateTotal() {
-      const pages = Math.max(1, Number(document.getElementById('pageCount').value || 1));
-      const copies = Math.max(1, Number(document.getElementById('copies').value || 1));
-      const mode = document.getElementById('colorMode').value;
-      const rate = mode === 'COLOR' ? Number(config.color_price || 8) : Number(config.bw_price || 2);
-      const total = Math.max(1, Math.round(pages * copies * rate));
-      document.getElementById('totalAmount').textContent = String(total);
-      return total;
-    }
-
-    function fileToBase64(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => reader.result ? resolve(reader.result.split(',')[1]) : reject(new Error('Empty file read'));
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
-    function openRazorpayCheckout() {
-      if (!currentJobId) return;
-      if (typeof Razorpay === 'undefined') {
-        alert('Razorpay checkout script failed to load. Check internet connection.');
-        return;
-      }
-
-      const amountInPaise = Math.max(100, Math.round(Number(currentAmountRupees) * 100));
-      const options = {
-        key: RAZORPAY_KEY_ID,
-        amount: amountInPaise,
-        currency: 'INR',
-        name: 'KMCLU Smart Print Kiosk',
-        description: `Print Job ${currentJobId}`,
-        prefill: {
-          name: document.getElementById('studentName').value.trim() || 'Student'
-        },
-        handler: async function (response) {
-          setStatus('Payment received. Queueing print job...');
-          try {
-            const res = await fetch(API_URL, {
-              method: 'POST',
-              body: JSON.stringify({
-                action: 'markPaid',
-                job_id: currentJobId,
-                razorpay_payment_id: response.razorpay_payment_id
-              })
-            });
-            const result = await res.json();
-            if (result.ok) {
-              setStatus(`Paid (${response.razorpay_payment_id}). Status: PAID_QUEUED`);
-              clearInterval(statusTimer);
-              statusTimer = setInterval(pollJobStatus, 3000);
-            } else {
-              setStatus(`Payment captured (${response.razorpay_payment_id}), but backend update failed: ${result.error || 'Unknown error'}`);
-            }
-          } catch (err) {
-            setStatus(`Payment captured (${response.razorpay_payment_id}), but network error occurred while updating job.`);
-          }
-        },
-        modal: {
-          ondismiss: function () {
-            setStatus('Payment window closed before completion. Click "Reopen Checkout" to retry.');
-          }
-        }
-      };
-
-      const rzp = new Razorpay(options);
-      rzp.on('payment.failed', function (resp) {
-        const reason = resp && resp.error && resp.error.description ? resp.error.description : 'Payment failed';
-        setStatus(`Razorpay payment failed: ${reason}`);
-      });
-      rzp.open();
-    }
-
-    async function createJob() {
-      const fileInput = document.getElementById('pdfFile');
-      if (!fileInput.files.length) {
-        alert('Please select a PDF file first.');
-        return;
-      }
-      const btn = document.getElementById('createJobBtn');
-      btn.disabled = true;
-      btn.textContent = 'Creating Job...';
-
-      try {
-        const base64 = await fileToBase64(fileInput.files[0]);
-        const payload = {
-          action: 'createJob',
-          student_name: document.getElementById('studentName').value.trim(),
-          pages: Number(document.getElementById('pageCount').value || 1),
-          copies: Number(document.getElementById('copies').value || 1),
-          color_mode: document.getElementById('colorMode').value,
-          file_base64: base64
-        };
-
-        const res = await fetch(API_URL, {
-          method: 'POST',
-          body: JSON.stringify(payload)
-        });
-        const data = await res.json();
-        if (!data.ok) {
-          alert(data.error || 'Could not create print job');
-          return;
-        }
-
-        currentJobId = data.job_id;
-        currentAmountRupees = Number(data.amount || updateTotal());
-        document.getElementById('activeJobId').textContent = currentJobId;
-        document.getElementById('paymentSection').classList.remove('hidden');
-        setStatus(`Job ${currentJobId} created (₹${currentAmountRupees}). Complete payment in Razorpay.`);
-        openRazorpayCheckout();
-      } catch (err) {
-        alert('Failed to create print job. Check your Apps Script URL and internet connection.');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Create Job & Pay with Razorpay';
-      }
-    }
-
-    async function pollJobStatus() {
-      if (!currentJobId) return;
-      try {
-        const res = await fetch(`${API_URL}?action=jobStatus&job_id=${encodeURIComponent(currentJobId)}`);
-        const data = await res.json();
-        if (data.ok) {
-          setStatus(`Status: ${data.status}`);
-          if (data.status === 'COMPLETED' || data.status === 'FAILED') {
-            clearInterval(statusTimer);
-          }
-        }
-      } catch (_) {}
-    }
-
-    async function saveAdminSettings() {
-      const password = document.getElementById('adminPass').value;
-      const res = await fetch(API_URL, {
-        method: 'POST',
-        body: JSON.stringify({
-          action: 'adminCommand',
-          password,
-          bw_price: Number(document.getElementById('bwPriceInput').value),
-          color_price: Number(document.getElementById('colorPriceInput').value),
-          kiosk_online: document.getElementById('kioskOnlineSelect').value === 'true',
-          printer_power: document.getElementById('printerPowerSelect').value === 'true'
-        })
-      });
-      const data = await res.json();
-      const box = document.getElementById('adminStatusBox');
-      box.classList.remove('hidden');
-      box.textContent = data.ok ? 'Saved settings successfully.' : (data.error || 'Error');
-      if (data.ok) loadConfig();
-    }
-
-    async function triggerCalibration() {
-      const password = document.getElementById('adminPass').value;
-      const res = await fetch(API_URL, {
-        method: 'POST',
-        body: JSON.stringify({ action: 'adminCommand', password, calibrate: true })
-      });
-      const data = await res.json();
-      const box = document.getElementById('adminStatusBox');
-      box.classList.remove('hidden');
-      box.textContent = data.ok ? 'Calibration page queued for kiosk.' : (data.error || 'Error');
-    }
-
-    loadConfig();
-  </script>
-</body>
-</html>
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Print Pulse Kiosk</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#f3f5f8;--card:#fff;--ink:#14213d;--line:#d5dbe6;--c:#0099d8;--m:#d6246e;--y:#ffc400}
+@media(prefers-color-scheme:dark){:root{--bg:#10182b;--card:#1a2540;--ink:#eef2fa;--line:#33415f}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 'Bricolage Grotesque',system-ui,sans-serif}
+.bar{height:10px;background:linear-gradient(90deg,var(--c) 33%,var(--m) 33% 66%,var(--y) 66%)}
+main{max-width:460px;margin:auto;padding:24px 18px}
+h1{font-size:clamp(44px,14vw,64px);line-height:.95;margin:0 0 8px;font-weight:800;letter-spacing:-.03em}
+.drop{display:block;border:2px dashed var(--c);border-radius:16px;padding:28px;text-align:center;background:var(--card);margin:22px 0;cursor:pointer}
+.drop input{display:block;width:100%;margin-top:10px}
+fieldset{border:0;padding:0;margin:0 0 16px;display:flex;gap:10px}
+fieldset label{flex:1;border:2px solid var(--line);border-radius:12px;padding:14px;background:var(--card)}
+fieldset label:has(:checked){border-color:var(--m)}
+input[type=number]{font:inherit;width:90px;padding:8px;margin-left:10px}
+.slip{background:var(--card);padding:18px;margin:18px 0;border-top:4px dashed var(--line);border-bottom:4px dashed var(--line)}
+.total{font-size:52px;font-weight:800}
+button{width:100%;font:800 18px 'Bricolage Grotesque',sans-serif;padding:16px;border:0;border-radius:12px;background:var(--ink);color:var(--bg)}
+button:disabled{opacity:.4}:focus-visible{outline:3px solid var(--y)}
+footer{font-size:13px;text-align:center;margin-top:28px}
+</style></head><body>
+<div class="bar"></div>
+<main>
+<h1>Print Pulse<br>Kiosk</h1>
+<div>Upload, pay, collect your pages.</div>
+<label class="drop">Choose a PDF, JPG or PNG (up to 10 MB)<input id="file" type="file" accept=".pdf,.jpg,.jpeg,.png"></label>
+<fieldset>
+<label><input type="radio" name="mode" value="bw" checked> Black and white</label>
+<label><input type="radio" name="mode" value="color"> Colour</label>
+</fieldset>
+<label>Copies<input id="copies" type="number" min="1" max="20" value="1"></label>
+<div class="slip"><div id="info">No file chosen</div><div class="total" id="total">₹0</div></div>
+<button id="pay" disabled>Pay and print</button>
+<p id="msg" role="status"></p>
+<footer>ARIS COMPUTERSxKMCLU by Mohammad Faraz</footer>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+const API = 'PASTE_APPS_SCRIPT_URL';   // ends with /exec
+const $ = id => document.getElementById(id);
+let rates, bytes, pages = 0, name = '', job = 0, busy = false;
+const say = t => $('msg').textContent = t;
+const mode = () => document.querySelector('[name=mode]:checked').value;
+
+async function api(body){
+  const r = await fetch(API, body ? {method:'POST', body:JSON.stringify(body)} : {});
+  const j = await r.json();
+  if (j.error) throw Error(j.error);
+  return j;
+}
+function price(){
+  const n = +$('copies').value;
+  const ok = rates && pages > 0 && pages <= 100 && Number.isInteger(n) && n >= 1 && n <= 20;
+  $('total').textContent = '₹' + (ok ? pages * n * rates[mode()] : 0);
+  if (pages) $('info').textContent = `${name}: ${pages} page(s) × ${n} copies`;
+  $('pay').disabled = !ok || busy;
+}
+async function toPdf(f){
+  const data = await f.arrayBuffer();
+  if (/\.pdf$/i.test(f.name)) return new Uint8Array(data);
+  const doc = await PDFLib.PDFDocument.create();
+  const img = /\.png$/i.test(f.name) ? await doc.embedPng(data) : await doc.embedJpg(data);
+  const page = doc.addPage([595, 842]);
+  const s = img.scaleToFit(555, 802);
+  page.drawImage(img, {x:(595-s.width)/2, y:(842-s.height)/2, width:s.width, height:s.height});
+  return doc.save();
+}
+$('file').onchange = async e => {
+  const mine = ++job, f = e.target.files[0];
+  pages = 0; price(); say('');
+  if (!f) return;
+  try {
+    const b = await toPdf(f);
+    if (b.length > 10e6) throw Error('File is over 10 MB.');
+    const count = (await PDFLib.PDFDocument.load(b)).getPageCount();
+    if (mine !== job) return;
+    bytes = b; pages = count; name = f.name; price();
+    if (count > 100) say('Limit is 100 pages.');
+  } catch (err) { say('Cannot read this file. Use an unlocked PDF, JPG or PNG under 10 MB.'); }
+};
+document.querySelectorAll('input:not([type=file])').forEach(i => i.oninput = price);
+
+const b64 = b => new Promise(res => {
+  const r = new FileReader();
+  r.onload = () => res(r.result.split(',')[1]);
+  r.readAsDataURL(new Blob([b]));
+});
+function lock(on){ busy = on; document.querySelectorAll('input').forEach(i => i.disabled = on); price(); }
+
+async function watch(id){
+  const words = {CREATED:'Confirming payment…', PAID:'Paid. Waiting for the printer…', PRINTING:'Printing…',
+    DONE:'Sent to the printer. Collect your pages.', FAILED:'Print failed. Show this code to the operator: ' + id};
+  for (;;) {
+    try {
+      const {status} = await api({action:'status', id});
+      say(words[status] || status);
+      if (status === 'DONE' || status === 'FAILED') return lock(false);
+    } catch (e) {}
+    await new Promise(r => setTimeout(r, 5000));
+  }
+}
+$('pay').onclick = async () => {
+  lock(true); say('Uploading…');
+  try {
+    const o = await api({action:'create', name, pages, mode:mode(), copies:+$('copies').value, file:await b64(bytes)});
+    new Razorpay({
+      key:o.key, order_id:o.id, amount:o.amount, currency:'INR', name:'Print Pulse Kiosk',
+      handler: async p => {
+        say(`Payment received. Code: ${o.id}`);
+        try { await api({action:'verify', ...p}); } catch (e) {}
+        watch(o.id);
+      },
+      modal:{ondismiss: () => { lock(false); say('Payment cancelled.'); }}
+    }).open();
+  } catch (e) { lock(false); say(e.message); }
+};
+api().then(r => { rates = r.rates; price(); }).catch(() => say('Kiosk is offline. Try again shortly.'));
+</script></body></html>
