@@ -26,26 +26,37 @@ button:disabled{opacity:.4}footer{font-size:13px;text-align:center;margin-top:28
 <button id="pay" disabled>Pay and print</button>
 </fieldset>
 <p id="msg" role="status"></p>
-<footer>ARIS COMPUTERSxKMCLU by Mohammad Faraz</footer>
+<footer>ARIS COMPUTERSxKMCLU by Mohammad Faraz<br>Version 3</footer>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <script>
-const API = 'https://script.google.com/macros/s/AKfycbwy-heLd09BjJ5qlL2GlVt4Wktog2m18Zra4B74c5QtPV3Z3Zoq5TZoeoaEoid5FZfrzQ/exec';
+const API = 'https://script.google.com/macros/s/AKfycbwy-heLd09BjJ5qlL2GlVt4Wktog2m18Zra4B74c5QtPV3Z3Zoq5TZoeoaEoid5FZfrzQ/exec'.trim();   // paste your /exec link between the quotes
 pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 const $ = id => document.getElementById(id);
 let rates, online = false, src, pages = 0, name = '', job = 0, busy = false;
 const say = t => $('msg').textContent = t;
 
 async function api(body){
-  const j = await (await fetch(API, body ? {method:'POST', body:JSON.stringify(body)} : {})).json();
+  const j = await (await fetch(API, body ? {method:'POST', body:JSON.stringify(body)} : {cache:'no-store'})).json();
   if (j.error) throw Error(j.error);
   return j;
 }
 async function refresh(){
-  try { const r = await api(); online = r.online; rates = r.rates; } catch (e) { online = false; }
-  $('state').textContent = online ? 'Kiosk is online' : 'Kiosk is offline. Printing is closed.';
+  let why = '';
+  if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(API))
+    why = 'E1: the Apps Script /exec link is missing or wrong in index.html.';
+  else try {
+    const r = await api(); online = r.online === true; rates = r.rates;
+    if (!online) why = 'E2: the script says OFFLINE. Check RateList cell B4.';
+  } catch (e) {
+    why = e instanceof TypeError || e instanceof SyntaxError
+      ? 'E3: cannot reach the script. Deploy it with access set to Anyone.'
+      : 'E4: script error: ' + e.message;
+  }
+  if (why) online = false;
+  $('state').textContent = online ? 'Kiosk is online' : 'Kiosk is offline. Printing is closed. (' + why + ')';
   price();
 }
 function price(){
